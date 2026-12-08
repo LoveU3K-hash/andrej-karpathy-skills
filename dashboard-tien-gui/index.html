@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Tiền gửi &amp; Lịch đáo hạn CD</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2433;--mut:#6b7486;--line:#e3e7ee;--pri:#1f5fbf;--pri2:#e8f0fc;--ok:#1a8a5a;--warn:#c4661a;--bad:#c23a3a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{background:#0f2a52;color:#fff;padding:14px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0 auto 0 0;font-weight:600}
+  .btn{background:var(--pri);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+  .btn.ghost{background:transparent;border:1px solid #ffffff80}
+  .btn.sm{padding:4px 10px;font-size:13px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+  #status{font-size:13px;opacity:.85}
+  main{padding:18px 24px;max-width:1500px;margin:auto}
+  .filters{display:flex;gap:12px;flex-wrap:wrap;background:var(--card);padding:12px 16px;border-radius:10px;border:1px solid var(--line);margin-bottom:16px;align-items:end}
+  .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:4px}
+  .filters select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;min-width:150px;font-size:13px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .l{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+  .kpi .v{font-size:24px;font-weight:600;margin-top:6px}
+  .kpi .s{font-size:12px;color:var(--mut);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;font-weight:600}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+  .grid2 .card{margin-bottom:0}
+  .insights{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:8px 20px}
+  .insights li{padding:8px 10px 8px 14px;border-left:3px solid var(--pri);background:var(--pri2);border-radius:4px;line-height:1.45}
+  .insights li.warn{border-color:var(--warn);background:#fdf1e6}
+  .bars .row{display:grid;grid-template-columns:minmax(110px,32%) 1fr 64px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+  .bars .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bars .track{background:#eef1f6;border-radius:4px;height:20px;position:relative}
+  .bars .fill{background:var(--pri);height:100%;border-radius:4px}
+  .bars .val{position:absolute;left:6px;top:2px;font-size:12px;color:#fff;white-space:nowrap;text-shadow:0 0 2px #0006}
+  .bars .val.out{color:var(--ink);text-shadow:none}
+  .bars .pct{text-align:right;color:var(--mut)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{background:#f7f9fc;color:var(--mut);font-weight:600;position:sticky;top:0}
+  td.n,th.n{text-align:right}
+  .tblwrap{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+  tfoot td{font-weight:600;background:#f7f9fc}
+  /* calendar */
+  .calhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .calhead .title{font-size:16px;font-weight:600;min-width:150px;text-align:center}
+  .calsum{margin-left:auto;color:var(--mut);font-size:13px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal .dow{font-size:12px;color:var(--mut);text-align:center;padding:4px 0;font-weight:600}
+  .day{min-height:78px;border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#fff;font-size:12px;position:relative}
+  .day.other{background:transparent;border-color:transparent}
+  .day .d{font-weight:600;font-size:13px}
+  .day.today .d{color:#fff;background:var(--bad);border-radius:10px;padding:0 6px;display:inline-block}
+  .day.has{cursor:pointer}
+  .day.has:hover{outline:2px solid var(--pri)}
+  .day.sel{outline:3px solid var(--warn)!important}
+  .day .c{margin-top:6px;font-weight:600}
+  .day .a{color:inherit;opacity:.85}
+  .legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin-top:8px}
+  .legend i{width:22px;height:12px;border-radius:3px;display:inline-block}
+  #empty{max-width:760px;margin:60px auto;background:#fff;border:2px dashed #b8c4d8;border-radius:14px;padding:36px;text-align:center;color:var(--mut);line-height:1.6}
+  #empty h2{color:var(--ink)}
+  .muted{color:var(--mut)}
+  .tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#eef1f6;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 Dashboard Tiền gửi &amp; Lịch đáo hạn CD</h1>
+  <span id="status"></span>
+  <label class="btn">📁 Chọn thư mục CSV<input type="file" id="dirInput" webkitdirectory directory multiple hidden></label>
+  <label class="btn ghost">📄 Chọn file CSV<input type="file" id="fileInput" accept=".csv,text/csv" multiple hidden></label>
+</header>
+
+<div id="empty">
+  <h2>Nạp dữ liệu để bắt đầu</h2>
+  <p>Bấm <b>“Chọn thư mục CSV”</b> và chọn thư mục chứa các file báo cáo (.csv).<br>
+  Tất cả file .csv trong thư mục (kể cả thư mục con) sẽ được gộp lại.<br>
+  Dữ liệu chỉ xử lý trên máy của bạn, không gửi đi đâu.</p>
+  <p class="muted" style="font-size:12px">Cột cần có: Ngay bao cao, So tai khoan, So du (quy doi), So CIF, Ten khach hang, Phan khuc, Ky han, San pham, Loai tai khoan, Mo qua kenh, Lai suat, Ngay dao han…</p>
+</div>
+
+<main id="main" hidden>
+  <div class="filters" id="filters"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>💡 Insight nổi bật</h2><ul class="insights" id="insights"></ul></div>
+
+  <div class="card" id="calCard">
+    <h2>📅 Lịch đáo hạn tài khoản CD</h2>
+    <div class="calhead">
+      <button class="btn sm" id="prevM">◀</button>
+      <div class="title" id="calTitle"></div>
+      <button class="btn sm" id="nextM">▶</button>
+      <button class="btn sm" id="todayM">Tháng hiện tại</button>
+      <select id="jumpM" class="btn sm"></select>
+      <span class="calsum" id="calSum"></span>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">Số dư đáo hạn trong ngày: ít <i style="background:#e8f0fc"></i><i style="background:#9dbdf0"></i><i style="background:#4f86d9"></i><i style="background:#1f5fbf"></i> nhiều. Bấm vào ngày để xem chi tiết.</div>
+    <div id="dayDetail" style="margin-top:14px"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h2>Số dư theo loại tài khoản</h2><div class="bars" id="bLoai"></div></div>
+    <div class="card"><h2>Số dư theo phân khúc khách hàng</h2><div class="bars" id="bPK"></div></div>
+    <div class="card"><h2>Số dư theo kênh mở tài khoản</h2><div class="bars" id="bKenh"></div></div>
+    <div class="card"><h2>Top 10 sản phẩm theo số dư</h2><div class="bars" id="bSP"></div></div>
+    <div class="card"><h2>CD: số dư theo kỳ hạn</h2><div class="bars" id="bKH"></div></div>
+    <div class="card"><h2>CD: số dư đáo hạn 12 tháng tới (theo tháng)</h2><div class="bars" id="bDH"></div></div>
+    <div class="card"><h2>Top 10 cán bộ quản lý theo số dư</h2><div class="bars" id="bCB"></div></div>
+    <div class="card"><h2>NII lũy kế theo sản phẩm (top 10)</h2><div class="bars" id="bNII"></div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px"><h2>🏆 Top 20 khách hàng theo số dư quy đổi</h2><div class="tblwrap" id="topKH"></div></div>
+</main>
+
+<script>
+// ---------- Ánh xạ cột: tìm theo tên cột (bỏ dấu, chữ thường); nếu không thấy và file đủ 31 cột thì lấy theo vị trí ----------
+const COLS = {
+  ngayBC:['ngay bao cao',0], chiNhanh:['ma chi nhanh',1], tenCB:['ten cb',5], tenDVKD:['ten dvkd',8],
+  tkMoiCu:['tk moi',9], soTK:['so tai khoan',10], soDu:['so du',11], duBQKy:['du bq ky',12], duBQNam:['du bq nam',13],
+  cif:['so cif',14], tenKH:['ten khach',15], phanKhuc:['phan khuc',16], kyHan:['ky han',19], sanPham:['san pham',20],
+  niiKy:['nii ky',22], niiLK:['nii luy ke',23], loaiTK:['loai tai',24], kenh:['mo qua',27], ngayMo:['ngay mo',28],
+  laiSuat:['lai suat',29], ngayDH:['ngay dao han',30]
+};
+const NUMS = ['soDu','duBQKy','duBQNam','niiKy','niiLK','laiSuat'];
+
+const norm = s => String(s||'').replace(/[đĐ]/g,'d').normalize('NFD').replace(/[̀-ͯ]/g,'')
+  .toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function parseCSV(text){
+  text = text.replace(/^﻿/,'');
+  const nl = text.indexOf('\n'), first = nl>0 ? text.slice(0,nl) : text;
+  const d = [',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===d){ row.push(f); f=''; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=''; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!=='' || row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==''));
+}
+
+function parseNum(s){
+  s = String(s??'').trim().replace(/\s/g,'');
+  if(!s) return 0;
+  if(/^-?[\d.]*,\d+$/.test(s) && !/^-?\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/\./g,'').replace(',','.'); // 6,57 kiểu VN
+  else s = s.replace(/,/g,'');
+  const n = parseFloat(s.replace('%',''));
+  return isFinite(n) ? n : 0;
+}
+
+const MON = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function mk(y,m,d){ const t=new Date(y,m-1,d); return (t.getMonth()===m-1 && t.getDate()===d) ? t : null; }
+function parseDate(s){
+  s = String(s||'').trim(); if(!s) return null;
+  let m;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return mk(+m[1],+m[2],+m[3]);
+  if((m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/))){ let y=+m[3]; if(y<100) y+= y<70?2000:1900; return mk(y,+m[2],+m[1]); } // dd-mm-yy
+  if((m=s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s](\d{2,4})/))){ let y=+m[3]; if(y<100) y+=y<70?2000:1900; return mk(y,MON[m[2].toLowerCase()],+m[1]); }
+  if(/^\d{5}(\.\d+)?$/.test(s)){ const t=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5); return mk(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()); }
+  return null;
+}
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d ? `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}` : '';
+const dvn = d => d ? `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}` : '';
+
+const nf2 = new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2});
+const nfc = new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:2});
+const fmt = n => Math.abs(n)>=1e6 ? nfc.format(n) : nf2.format(n);
+const fint = n => new Intl.NumberFormat('vi-VN').format(n);
+const pct = (a,b) => b ? nf2.format(a/b*100)+'%' : '–';
+
+async function decode(file){
+  const buf = await file.arrayBuffer();
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+  catch { return new TextDecoder('windows-1258').decode(buf); }
+}
+
+// ---------- Nạp dữ liệu ----------
+let ALL = [], F = {}, calMonth = null, selDay = null;
+const $ = id => document.getElementById(id);
+
+async function load(files){
+  files = [...files].filter(f=>/\.csv$/i.test(f.name));
+  if(!files.length){ alert('Không tìm thấy file .csv nào.'); return; }
+  $('status').textContent = 'Đang đọc '+files.length+' file…';
+  const out=[], warn=[];
+  for(const file of files){
+    const rows = parseCSV(await decode(file));
+    if(rows.length<2) continue;
+    const hdr = rows[0].map(norm), idx={};
+    for(const [k,[kw,pos]] of Object.entries(COLS)){
+      let i = hdr.findIndex(h=>h.startsWith(kw));
+      if(i<0 && hdr.length>=31) i = pos;
+      idx[k]=i;
+    }
+    const miss = ['soTK','soDu','loaiTK','ngayDH'].filter(k=>idx[k]<0);
+    if(miss.length) warn.push(file.name+': thiếu cột '+miss.join(', '));
+    for(let r=1;r<rows.length;r++){
+      const raw=rows[r], o={_file:file.name};
+      for(const k in idx){ const v = idx[k]>=0 ? (raw[idx[k]]??'').trim() : ''; o[k] = NUMS.includes(k) ? parseNum(v) : v; }
+      o.dBC = parseDate(o.ngayBC); o.dDH = parseDate(o.ngayDH); o.dMo = parseDate(o.ngayMo);
+      o.bc = dkey(o.dBC) || '(không rõ)';
+      o.isCD = /\bcd\b/i.test(norm(o.loaiTK)) && !!o.dDH;
+      for(const k of ['phanKhuc','kenh','sanPham','loaiTK','tenCB','tenDVKD','kyHan','tkMoiCu']) if(!o[k]) o[k]='(trống)';
+      out.push(o);
+    }
+  }
+  ALL = out;
+  $('status').textContent = `${files.length} file · ${fint(ALL.length)} dòng`;
+  if(warn.length) alert('Lưu ý:\n'+warn.join('\n'));
+  if(!ALL.length) return;
+  $('empty').hidden = true; $('main').hidden = false;
+  buildFilters(); calMonth = null; selDay = null; render();
+}
+$('dirInput').onchange = e => load(e.target.files);
+$('fileInput').onchange = e => load(e.target.files);
+
+// ---------- Bộ lọc ----------
+const FDEF = [['bc','Ngày báo cáo'],['tenDVKD','Đơn vị KD'],['loaiTK','Loại TK'],['phanKhuc','Phân khúc'],['kenh','Kênh mở'],['tenCB','Cán bộ']];
+function buildFilters(){
+  const box=$('filters'); box.innerHTML='';
+  F = {};
+  for(const [k,lab] of FDEF){
+    const vals = [...new Set(ALL.map(r=>r[k]))].sort();
+    if(k==='bc') vals.reverse();
+    const sel = document.createElement('select');
+    sel.innerHTML = (k==='bc'&&vals.length>1 ? '' : '<option value="">Tất cả</option>') +
+      vals.map(v=>`<option value="${esc(v)}">${esc(k==='bc'&&v[4]==='-'?dvn(parseDate(v)):v)}</option>`).join('') +
+      (k==='bc'&&vals.length>1 ? '<option value="">Tất cả (cộng dồn các ngày)</option>' : '');
+    F[k] = k==='bc' && vals.length>1 ? vals[0] : '';   // mặc định: ngày báo cáo mới nhất, tránh cộng trùng
+    sel.value = F[k];
+    sel.onchange = ()=>{ F[k]=sel.value; selDay=null; render(); };
+    const l=document.createElement('label'); l.textContent=lab; l.appendChild(sel); box.appendChild(l);
+  }
+}
+const filtered = () => ALL.filter(r=>FDEF.every(([k])=>!F[k] || r[k]===F[k]));
+
+// ---------- Tiện ích tổng hợp ----------
+const sum = (rows,k='soDu') => rows.reduce((s,r)=>s+(r[k]||0),0);
+function group(rows,key,val='soDu'){
+  const m=new Map();
+  for(const r of rows){ const g=typeof key==='function'?key(r):r[key]; const o=m.get(g)||{k:g,n:0,v:0}; o.n++; o.v+=r[val]||0; m.set(g,o); }
+  return [...m.values()].sort((a,b)=>b.v-a.v);
+}
+function bars(el,data,top=10,label=x=>x.k,sortKeep=false){
+  const total = data.reduce((s,x)=>s+x.v,0);
+  const d = data.slice(0,top), max = Math.max(...d.map(x=>Math.abs(x.v)),1e-9);
+  $(el).innerHTML = d.length ? d.map(x=>{
+    const w = Math.abs(x.v)/max*100;
+    return `<div class="row" title="${esc(label(x))}: ${nf2.format(x.v)} · ${fint(x.n)} TK">
+      <div class="name">${esc(label(x))}</div>
+      <div class="track"><div class="fill" style="width:${w}%"></div><span class="val ${w<50?'out':''}" style="${w<50?`left:calc(${w}% + 6px)`:''}">${fmt(x.v)} · ${fint(x.n)} TK</span></div>
+      <div class="pct">${pct(x.v,total)}</div></div>`;}).join('') : '<p class="muted">Không có dữ liệu</p>';
+}
+
+// ---------- Render ----------
+function render(){
+  const R = filtered(), CD = R.filter(r=>r.isCD);
+  const tot = sum(R), cifs = new Set(R.map(r=>r.cif)).size;
+  const refDates = R.map(r=>r.dBC).filter(Boolean);
+  const ref = refDates.length ? new Date(Math.max(...refDates)) : new Date();
+  const cdTot = sum(CD), wRate = cdTot ? CD.reduce((s,r)=>s+r.laiSuat*r.soDu,0)/cdTot : 0;
+  const in30 = CD.filter(r=>{const d=(r.dDH-ref)/864e5; return d>=0 && d<=30;});
+  const overdue = CD.filter(r=>r.dDH<ref);
+
+  $('kpis').innerHTML = [
+    ['Số tài khoản', fint(R.length), `${fint(cifs)} khách hàng (CIF)`],
+    ['Tổng số dư quy đổi', fmt(tot), `BQ/TK: ${fmt(R.length?tot/R.length:0)}`],
+    ['Dư BQ kỳ BC', fmt(sum(R,'duBQKy')), `Dư BQ năm: ${fmt(sum(R,'duBQNam'))}`],
+    ['NII lũy kế', fmt(sum(R,'niiLK')), `NII kỳ BC: ${fmt(sum(R,'niiKy'))}`],
+    ['Tài khoản CD', fint(CD.length), `Số dư ${fmt(cdTot)} (${pct(cdTot,tot)})`],
+    ['Lãi suất BQ CD', nf2.format(wRate), 'bình quân gia quyền theo số dư'],
+    ['CD đáo hạn ≤30 ngày', fint(in30.length), `Số dư ${fmt(sum(in30))} · từ ${dvn(ref)}`],
+  ].map(([l,v,s])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const gLoai=group(R,'loaiTK'), gPK=group(R,'phanKhuc'), gKenh=group(R,'kenh'), gSP=group(R,'sanPham'),
+        gKH=group(CD,'kyHan'), gCB=group(R,'tenCB'), gNII=group(R,'sanPham','niiLK');
+  const next12 = CD.filter(r=>r.dDH>=ref && (r.dDH-ref)/864e5<=366);
+  const gDH = group(next12, r=>`${r.dDH.getFullYear()}-${pad(r.dDH.getMonth()+1)}`).sort((a,b)=>a.k<b.k?-1:1);
+  bars('bLoai',gLoai); bars('bPK',gPK); bars('bKenh',gKenh); bars('bSP',gSP);
+  bars('bKH',gKH,12); bars('bDH',gDH,13,x=>'Tháng '+x.k.slice(5)+'/'+x.k.slice(0,4));
+  bars('bCB',gCB); bars('bNII',gNII);
+
+  // Top khách hàng theo CIF
+  const byCif = new Map();
+  for(const r of R){ const o=byCif.get(r.cif)||{cif:r.cif,ten:r.tenKH,pk:r.phanKhuc,n:0,v:0,cd:0}; o.n++; o.v+=r.soDu; if(r.isCD) o.cd+=r.soDu; byCif.set(r.cif,o); }
+  const topC = [...byCif.values()].sort((a,b)=>b.v-a.v);
+  $('topKH').innerHTML = `<table><thead><tr><th>#</th><th>CIF</th><th>Tên khách hàng</th><th>Phân khúc</th><th class="n">Số TK</th><th class="n">Số dư quy đổi</th><th class="n">Trong đó CD</th><th class="n">Tỷ trọng</th></tr></thead><tbody>${
+    topC.slice(0,20).map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.cif)}</td><td>${esc(c.ten)}</td><td><span class="tag">${esc(c.pk)}</span></td><td class="n">${c.n}</td><td class="n">${nf2.format(c.v)}</td><td class="n">${nf2.format(c.cd)}</td><td class="n">${pct(c.v,tot)}</td></tr>`).join('')}</tbody></table>`;
+
+  // Insight
+  const ins=[], top10 = topC.slice(0,10).reduce((s,c)=>s+c.v,0);
+  if(gLoai[0]) ins.push(`Loại TK <b>${esc(gLoai[0].k)}</b> chiếm tỷ trọng lớn nhất: <b>${pct(gLoai[0].v,tot)}</b> tổng số dư (${fint(gLoai[0].n)} TK).`);
+  if(gPK[0]) ins.push(`Phân khúc <b>${esc(gPK[0].k)}</b> đóng góp <b>${pct(gPK[0].v,tot)}</b> số dư; số dư BQ/TK của phân khúc này là ${fmt(gPK[0].v/gPK[0].n)} so với ${fmt(tot/(R.length||1))} toàn danh mục.`);
+  if(topC.length>10){ const s=top10/tot; ins.push({w:s>0.5,t:`Mức độ tập trung: <b>top 10 khách hàng</b> nắm <b>${pct(top10,tot)}</b> tổng số dư; khách lớn nhất <b>${esc(topC[0].ten)}</b> chiếm ${pct(topC[0].v,tot)}.${s>0.5?' Rủi ro tập trung cao – cần chăm sóc sát nhóm này.':''}`}); }
+  if(gKenh[0]) ins.push(`Kênh mở TK chủ đạo: <b>${esc(gKenh[0].k)}</b> (${pct(gKenh[0].n,R.length)} số TK, ${pct(gKenh[0].v,tot)} số dư).`);
+  if(CD.length){
+    ins.push({w:in30.length>0,t:`<b>${fint(in30.length)} TK CD</b> đáo hạn trong 30 ngày kể từ ${dvn(ref)}, tổng số dư <b>${fmt(sum(in30))}</b> (${pct(sum(in30),cdTot)} số dư CD) – cần liên hệ tái tục để giữ nguồn vốn.`});
+    const pk = group(next12.filter(r=>(r.dDH-ref)/864e5<=90), r=>dkey(r.dDH))[0];
+    if(pk) ins.push(`Ngày có số dư đáo hạn lớn nhất trong 90 ngày tới: <b>${dvn(parseDate(pk.k))}</b> với ${fmt(pk.v)} (${fint(pk.n)} TK).`);
+    if(gKH[0]) ins.push(`Kỳ hạn CD phổ biến nhất theo số dư: <b>${esc(gKH[0].k)}</b> (${pct(gKH[0].v,cdTot)} số dư CD). Lãi suất BQ gia quyền CD: <b>${nf2.format(wRate)}</b>.`);
+    if(overdue.length) ins.push({w:true,t:`Có <b>${fint(overdue.length)} TK CD</b> có ngày đáo hạn trước ngày báo cáo (số dư ${fmt(sum(overdue))}) – kiểm tra tình trạng tái tục/tất toán.`});
+  }
+  const bqk = sum(R,'duBQKy');
+  if(bqk) { const d=(tot-bqk)/bqk; ins.push(`Số dư cuối kỳ ${d>=0?'<b>cao hơn</b>':'<b>thấp hơn</b>'} dư BQ kỳ <b>${nf2.format(Math.abs(d*100))}%</b> → xu hướng huy động ${d>=0?'tăng':'giảm'} cuối kỳ.`); }
+  if(gCB[0]) ins.push(`Cán bộ quản lý số dư lớn nhất: <b>${esc(gCB[0].k)}</b> với ${fmt(gCB[0].v)} (${pct(gCB[0].v,tot)}).`);
+  if(gNII[0] && gNII[0].v) ins.push(`Sản phẩm mang lại NII lũy kế cao nhất: <b>${esc(gNII[0].k)}</b> (${fmt(gNII[0].v)}, ${pct(gNII[0].v,sum(R,'niiLK'))} tổng NII).`);
+  $('insights').innerHTML = ins.map(x=>typeof x==='string'?`<li>${x}</li>`:`<li class="${x.w?'warn':''}">${x.t}</li>`).join('');
+
+  // Lịch
+  if(!calMonth){
+    const up = CD.filter(r=>r.dDH>=ref).sort((a,b)=>a.dDH-b.dDH)[0];
+    const base = up ? up.dDH : ref;
+    calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+  }
+  const months = group(CD, r=>`${r.dDH.getFullYear()}-${pad(r.dDH.getMonth()+1)}`).sort((a,b)=>a.k<b.k?-1:1);
+  $('jumpM').innerHTML = '<option value="">Đi tới tháng…</option>' + months.map(m=>`<option value="${m.k}">${m.k.slice(5)}/${m.k.slice(0,4)} – ${fint(m.n)} TK · ${fmt(m.v)}</option>`).join('');
+  renderCal(CD);
+}
+
+function renderCal(CD){
+  const y=calMonth.getFullYear(), m=calMonth.getMonth();
+  const byDay = new Map();
+  for(const r of CD){ if(r.dDH.getFullYear()===y && r.dDH.getMonth()===m){ const k=dkey(r.dDH); (byDay.get(k)||byDay.set(k,[]).get(k)).push(r); } }
+  const max = Math.max(0,...[...byDay.values()].map(a=>sum(a)));
+  const mTot = [...byDay.values()].reduce((s,a)=>s+sum(a),0), mN=[...byDay.values()].reduce((s,a)=>s+a.length,0);
+  $('calTitle').textContent = `Tháng ${m+1}/${y}`;
+  $('calSum').innerHTML = `Trong tháng: <b>${fint(mN)}</b> TK đáo hạn · số dư <b>${fmt(mTot)}</b>`;
+  const shade = t => t<=0 ? '#fff' : t<.25 ? '#e8f0fc' : t<.5 ? '#9dbdf0' : t<.75 ? '#4f86d9' : '#1f5fbf';
+  const today = dkey(new Date());
+  let h = ['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="dow">${d}</div>`).join('');
+  const lead = (new Date(y,m,1).getDay()+6)%7, days = new Date(y,m+1,0).getDate();
+  for(let i=0;i<lead;i++) h+='<div class="day other"></div>';
+  for(let d=1; d<=days; d++){
+    const k=`${y}-${pad(m+1)}-${pad(d)}`, a=byDay.get(k), s=a?sum(a):0, t=max?s/max:0;
+    const dark = t>=.5;
+    h += `<div class="day ${a?'has':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-k="${k}" style="background:${a?shade(t):'#fff'};${dark?'color:#fff':''}">
+      <span class="d">${d}</span>${a?`<div class="c">${a.length} TK</div><div class="a">${fmt(s)}</div>`:''}</div>`;
+  }
+  $('cal').innerHTML = h;
+  $('cal').querySelectorAll('.day.has').forEach(el=>el.onclick=()=>{ selDay=el.dataset.k; renderCal(CD); showDay(byDay.get(selDay)); });
+  if(selDay && byDay.get(selDay)) showDay(byDay.get(selDay)); else if(!selDay) $('dayDetail').innerHTML='';
+}
+
+function showDay(list){
+  list = [...list].sort((a,b)=>b.soDu-a.soDu);
+  const tot = sum(list);
+  $('dayDetail').innerHTML = `<h2>Chi tiết TK CD đáo hạn ngày ${dvn(list[0].dDH)} — ${list.length} TK · tổng số dư ${nf2.format(tot)}</h2>
+  <div class="tblwrap"><table><thead><tr><th>#</th><th>Số tài khoản</th><th>Tên khách hàng</th><th>CIF</th><th class="n">Số dư quy đổi</th><th>Phân khúc</th><th>Kênh giao dịch</th><th>Sản phẩm</th><th>Kỳ hạn</th><th class="n">Lãi suất</th><th>Ngày mở</th><th>Cán bộ</th></tr></thead>
+  <tbody>${list.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.soTK)}</td><td>${esc(r.tenKH)}</td><td>${esc(r.cif)}</td><td class="n">${nf2.format(r.soDu)}</td><td><span class="tag">${esc(r.phanKhuc)}</span></td><td>${esc(r.kenh)}</td><td>${esc(r.sanPham)}</td><td>${esc(r.kyHan)}</td><td class="n">${nf2.format(r.laiSuat)}</td><td>${dvn(r.dMo)}</td><td>${esc(r.tenCB)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="4">Tổng</td><td class="n">${nf2.format(tot)}</td><td colspan="7"></td></tr></tfoot></table></div>`;
+}
+
+const cdNow = () => filtered().filter(r=>r.isCD);
+$('prevM').onclick = ()=>{ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1); selDay=null; renderCal(cdNow()); };
+$('nextM').onclick = ()=>{ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1); selDay=null; renderCal(cdNow()); };
+$('todayM').onclick = ()=>{ const t=new Date(); calMonth=new Date(t.getFullYear(),t.getMonth(),1); selDay=null; renderCal(cdNow()); };
+$('jumpM').onchange = e=>{ if(!e.target.value) return; const [y,m]=e.target.value.split('-'); calMonth=new Date(+y,+m-1,1); selDay=null; renderCal(cdNow()); e.target.value=''; };
+</script>
+</body>
+</html>
