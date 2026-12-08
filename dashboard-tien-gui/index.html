@@ -149,6 +149,12 @@
   .acct .l2{font-size:13px;color:var(--sec);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 14px;font-variant-numeric:tabular-nums}
   .acct .l3{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
   .seg.line{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+  .seg.hot{background:#fdf0e8;color:var(--orange)}
+  .accts{margin-top:9px;background:var(--page);border-radius:12px;padding:2px 12px}
+  .accts .a{padding:8px 0;border-bottom:1px solid var(--fill);font-size:13px}
+  .accts .a:last-child{border-bottom:0}
+  .accts .a .t{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+  .accts .a .m{color:var(--sec);font-size:12px;margin-top:1px}
   .agenda .none{padding:24px 0;color:var(--sec);font-size:15px}
 
   /* Điều khiển phân đoạn */
@@ -389,6 +395,7 @@ async function decode(file){
 }
 
 // ---------- Nạp dữ liệu ----------
+let CUST = new Map();
 let ALL = [], F = {}, calMonth = null, selDay = null, REF = new Date(), PER = null;
 let CMP = {a:'', b:'', dim:'loaiTK', metric:'soDu'};
 const $ = id => document.getElementById(id);
@@ -488,6 +495,7 @@ function render(){
 
   const byCif = new Map();
   for(const r of R){ const o=byCif.get(r.cif)||{cif:r.cif,ten:r.tenKH,pk:r.phanKhuc,n:0,v:0,cd:0}; o.n++; o.v+=r.soDu; if(r.isCD) o.cd+=r.soDu; byCif.set(r.cif,o); }
+  CUST = byCif;
   const topC = [...byCif.values()].sort((a,b)=>b.v-a.v);
   const top10 = topC.slice(0,10).reduce((s,c)=>s+c.v,0);
 
@@ -540,6 +548,11 @@ function render(){
   if(gLoai[0]) ins.push({t:`Loại tài khoản <b>${esc(gLoai[0].k)}</b> chiếm phần lớn nhất: ${pct(gLoai[0].v,tot)} tổng số dư, trên ${fint(gLoai[0].n)} tài khoản.`});
   if(gPK[0]) ins.push({t:`Phân khúc <b>${esc(gPK[0].k)}</b> đóng góp ${pct(gPK[0].v,tot)} số dư. Mỗi tài khoản ở đây trung bình ${fmt(gPK[0].v/gPK[0].n)}, so với ${fmt(tot/(R.length||1))} của toàn danh mục.`});
   if(topC.length>10){ const s=top10/tot; ins.push({w:s>0.5,t:`10 khách hàng lớn nhất nắm <b>${pct(top10,tot)}</b> tổng số dư. Riêng <b>${esc(topC[0].ten)}</b> chiếm ${pct(topC[0].v,tot)}.${s>0.5?' Mức tập trung cao, nhóm này cần được chăm sóc sát.':''}`}); }
+  if(cifs){ const multi=topC.filter(c=>c.n>1).length;
+    ins.push({t:`Mỗi khách hàng có trung bình <b>${nf2.format(R.length/cifs)} tài khoản</b>. ${fint(multi)} khách hàng (${pct(multi,cifs)}) có từ hai tài khoản trở lên.`}); }
+  { const m30=new Map(); for(const r of in30) m30.set(r.cif,(m30.get(r.cif)||0)+r.soDu);
+    const risk=[...m30].filter(([c,v])=>byCif.get(c) && v>=0.5*byCif.get(c).v);
+    if(risk.length) ins.push({w:true,t:`<b>${fint(risk.length)} khách hàng</b> có từ một nửa tổng số dư trở lên đến hạn trong 30 ngày tới (${fmt(risk.reduce((s,[,v])=>s+v,0))}). Đây là nhóm dễ rời đi nhất nếu không được liên hệ.`}); }
   if(gKenh[0]) ins.push({t:`Phần lớn tài khoản được mở qua <b>${esc(gKenh[0].k)}</b>: ${pct(gKenh[0].n,R.length)} số tài khoản và ${pct(gKenh[0].v,tot)} số dư.`});
   const bqk = sum(R,'duBQKy');
   if(bqk){ const d=(tot-bqk)/bqk; ins.push({t:`Số dư cuối kỳ ${d>=0?'cao hơn':'thấp hơn'} dư bình quân kỳ <b>${nf2.format(Math.abs(d*100))}%</b>, cho thấy huy động đang ${d>=0?'tăng':'giảm'} về cuối kỳ.`}); }
@@ -553,7 +566,7 @@ function render(){
       if(up) ins.splice(1,0,{t:`${name} tăng mạnh nhất: <b>${esc(up.k)}</b>, ${sign(up.d)} (${dpct(up.a,up.b)}).${dn?` Giảm mạnh nhất: <b>${esc(dn.k)}</b>, ${sign(dn.d)}.`:''}`});
     }
     const mv = movement(A,B);
-    ins.splice(1,0,{w:mv.closedV>mv.newV, t:`Có <b>${fint(mv.newN)} tài khoản mới</b> (${fmt(mv.newV)}) và <b>${fint(mv.closedN)} tài khoản không còn</b> trong kỳ này (${fmt(mv.closedV)}).${mv.closedV>mv.newV?' Số dư mất đi nhiều hơn số dư mới mở.':''}`});
+    ins.splice(1,0,{w:mv.closedV>mv.newV, t:`Có <b>${fint(mv.newN)} khách hàng mới</b> (${fmt(mv.newV)}) và <b>${fint(mv.closedN)} khách hàng không còn số dư</b> trong kỳ này (${fmt(mv.closedV)}).${mv.closedV>mv.newV?' Số dư mất đi từ khách rời bỏ nhiều hơn số dư từ khách mới.':''}`});
   }
   $('insights').innerHTML = ins.map(x=>`<li class="${x.w?'warn':''}">${x.t}</li>`).join('');
 
@@ -576,7 +589,7 @@ function renderCal(CD){
   const max = Math.max(0,...[...DAYS.values()].map(a=>sum(a)));
   const mTot = [...DAYS.values()].reduce((s,a)=>s+sum(a),0), mN=[...DAYS.values()].reduce((s,a)=>s+a.length,0);
   $('calTitle').innerHTML = `Tháng ${m+1} <span>${y}</span>`;
-  $('calSum').innerHTML = mN ? `<b>${fint(mN)}</b> tài khoản đến hạn trong tháng, tổng <b>${fmt(mTot)}</b>.` : 'Không có tài khoản CD nào đến hạn trong tháng này.';
+  $('calSum').innerHTML = mN ? `<b>${fint(new Set([...DAYS.values()].flat().map(r=>r.cif)).size)}</b> khách hàng với <b>${fint(mN)}</b> tài khoản đến hạn trong tháng, tổng <b>${fmt(mTot)}</b>.` : 'Không có tài khoản CD nào đến hạn trong tháng này.';
   const today = dkey(new Date());
   let h = ['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<div class="dow">${d}</div>`).join('');
   const lead = (new Date(y,m,1).getDay()+6)%7, days = new Date(y,m+1,0).getDate();
@@ -596,26 +609,35 @@ function renderCal(CD){
 
 function renderAgenda(){
   let list, title, sub, back='';
+  const nKH = l => new Set(l.map(r=>r.cif)).size;
   if(selDay && DAYS.get(selDay)){
     list = DAYS.get(selDay); const d = list[0].dDH;
     title = `${DOW[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;
-    sub = `<b>${fint(list.length)}</b> tài khoản đến hạn, tổng <b>${nf2.format(sum(list))}</b>`;
+    sub = `<b>${fint(nKH(list))}</b> khách hàng, ${fint(list.length)} tài khoản đến hạn, tổng <b>${nf2.format(sum(list))}</b>`;
     back = '<button class="link" id="agBack">Xem 30 ngày tới</button>';
   } else {
     list = cdNow().filter(r=>{ const x=(r.dDH-REF)/864e5; return x>=0 && x<=30; });
     title = 'Đến hạn trong 30 ngày tới';
-    sub = `<b>${fint(list.length)}</b> tài khoản, tổng <b>${nf2.format(sum(list))}</b>, tính từ ${dvn(REF)}`;
+    sub = `<b>${fint(nKH(list))}</b> khách hàng, ${fint(list.length)} tài khoản, tổng <b>${nf2.format(sum(list))}</b>, tính từ ${dvn(REF)}`;
   }
-  list = [...list].sort((a,b)=>a.dDH-b.dDH || b.soDu-a.soDu);
-  let body = '', cur = '';
-  for(const r of list){
-    const k = dkey(r.dDH);
-    if(k!==cur){ cur=k; const dl=list.filter(x=>dkey(x.dDH)===k);
-      body += `<div class="dhead"><span>${DOW[r.dDH.getDay()]}, ${dvn(r.dDH)}</span><span>${fint(dl.length)} TK, ${fmt(sum(dl))}</span></div>`; }
-    body += `<div class="acct">
-      <div class="l1"><b>${esc(r.tenKH)}</b><b>${nf2.format(r.soDu)}</b></div>
-      <div class="l2"><span>TK ${esc(r.soTK)}</span><span>CIF ${esc(r.cif)}</span><span>Kỳ hạn ${esc(r.kyHan)}</span><span>Lãi suất ${nf2.format(r.laiSuat)}</span></div>
-      <div class="l3"><span class="seg">${esc(r.phanKhuc)}</span><span class="seg line">${esc(r.kenh)}</span><span class="seg line">${esc(r.sanPham)}</span><span class="seg line">${esc(r.tenCB)}</span></div></div>`;
+  // Nhóm theo ngày, rồi theo khách hàng (CIF)
+  const days = new Map();
+  for(const r of list){ const k=dkey(r.dDH); if(!days.has(k)) days.set(k,new Map()); const m=days.get(k); (m.get(r.cif)||m.set(r.cif,[]).get(r.cif)).push(r); }
+  let body = '';
+  for(const k of [...days.keys()].sort()){
+    const custs = [...days.get(k).values()].map(rs=>({rs:rs.sort((a,b)=>b.soDu-a.soDu), v:sum(rs)})).sort((a,b)=>b.v-a.v);
+    const d = custs[0].rs[0].dDH, dl = custs.flatMap(c=>c.rs);
+    body += `<div class="dhead"><span>${DOW[d.getDay()]}, ${dvn(d)}</span><span>${fint(custs.length)} KH, ${fmt(sum(dl))}</span></div>`;
+    for(const {rs,v} of custs){
+      const r0 = rs[0], c = CUST.get(r0.cif) || {n:rs.length, v};
+      const share = c.v ? v/c.v : 0;
+      body += `<div class="acct">
+        <div class="l1"><b>${esc(r0.tenKH)}</b><b>${nf2.format(v)}</b></div>
+        <div class="l2"><span>CIF ${esc(r0.cif)}</span><span>Tổng số dư khách hàng ${fmt(c.v)} trên ${fint(c.n)} tài khoản</span></div>
+        <div class="l3"><span class="seg">${esc(r0.phanKhuc)}</span>${share>=.5?`<span class="seg hot">Đến hạn ${pct(v,c.v)} tổng số dư</span>`:`<span class="seg line">Đến hạn ${pct(v,c.v)} tổng số dư</span>`}<span class="seg line">${esc(r0.tenCB)}</span></div>
+        <div class="accts">${rs.map(r=>`<div class="a"><div class="t"><span>TK ${esc(r.soTK)}</span><b>${nf2.format(r.soDu)}</b></div>
+          <div class="m">${esc(r.sanPham)}, kỳ hạn ${esc(r.kyHan)}, lãi suất ${nf2.format(r.laiSuat)}, mở qua ${esc(r.kenh)}</div></div>`).join('')}</div></div>`;
+    }
   }
   $('agenda').innerHTML = `<div class="ah"><h3>${title}</h3><p>${sub}</p>${back}</div>
     <div class="list">${body || '<p class="none">Không có tài khoản CD nào đến hạn trong khoảng này.</p>'}</div>`;
@@ -641,11 +663,12 @@ function growthRows(A,B,dim){
     return {k,a,b,d:a-b,sa:ta?a/ta:0,sb:tb?b/tb:0}; }).sort((x,y)=>y.d-x.d);
 }
 function movement(A,B){
-  const mA=new Map(A.map(r=>[r.soTK,r])), mB=new Map(B.map(r=>[r.soTK,r]));
+  // Theo khách hàng (CIF): một khách có thể có nhiều tài khoản
+  const agg=rows=>{ const m=new Map(); for(const r of rows) m.set(r.cif,(m.get(r.cif)||0)+r.soDu); return m; };
+  const mA=agg(A), mB=agg(B);
   const o={newN:0,newV:0,closedN:0,closedV:0,upN:0,upV:0,downN:0,downV:0};
-  for(const r of mA.values()){ const p=mB.get(r.soTK);
-    if(!p){ o.newN++; o.newV+=r.soDu; } else { const d=r.soDu-p.soDu; if(d>0){o.upN++;o.upV+=d;} else if(d<0){o.downN++;o.downV+=d;} } }
-  for(const r of mB.values()) if(!mA.has(r.soTK)){ o.closedN++; o.closedV+=r.soDu; }
+  for(const [c,v] of mA){ if(!mB.has(c)){ o.newN++; o.newV+=v; } else { const d=v-mB.get(c); if(d>0){o.upN++;o.upV+=d;} else if(d<0){o.downN++;o.downV+=d;} } }
+  for(const [c,v] of mB) if(!mA.has(c)){ o.closedN++; o.closedV+=v; }
   return o;
 }
 function segctl(el,items,cur,on){
@@ -710,12 +733,12 @@ function renderCompare(){
     return `<div class="tile"><p class="k">${l}</p><p class="v">${f(sa[k])}</p><p class="d ${cls(d)}">${pctTxt} <span>so với ${dB}</span></p></div>`; }).join('');
 
   const m=movement(A,B);
-  const steps=[['total',`Ngày ${dB}`,sb.soDu,`${fint(sb.tk)} tài khoản`],
-    ['plus','Tài khoản mới',m.newV,`${fint(m.newN)} tài khoản`],
-    ['minus','Tài khoản không còn',-m.closedV,`${fint(m.closedN)} tài khoản`],
-    ['plus','Tăng ở tài khoản hiện hữu',m.upV,`${fint(m.upN)} tài khoản`],
-    ['minus','Giảm ở tài khoản hiện hữu',m.downV,`${fint(m.downN)} tài khoản`],
-    ['total',`Ngày ${dvn(parseDate(CMP.a))}`,sa.soDu,`${fint(sa.tk)} tài khoản`]];
+  const steps=[['total',`Ngày ${dB}`,sb.soDu,`${fint(sb.kh)} khách hàng`],
+    ['plus','Khách hàng mới',m.newV,`${fint(m.newN)} khách hàng`],
+    ['minus','Khách hàng không còn số dư',-m.closedV,`${fint(m.closedN)} khách hàng`],
+    ['plus','Tăng ở khách hàng hiện hữu',m.upV,`${fint(m.upN)} khách hàng`],
+    ['minus','Giảm ở khách hàng hiện hữu',m.downV,`${fint(m.downN)} khách hàng`],
+    ['total',`Ngày ${dvn(parseDate(CMP.a))}`,sa.soDu,`${fint(sa.kh)} khách hàng`]];
   let cum=0; const segs=steps.map(([t,l,v,s])=>{ let from,to; if(t==='total'){from=0;to=v;cum=v;} else {from=cum;to=cum+v;cum=to;} return {t,l,v,s,from,to}; });
   const mx=Math.max(...segs.map(x=>Math.max(x.from,x.to)),1e-9);
   $('cmpWF').innerHTML = segs.map(x=>`<div class="row ${x.t}"><div class="lab">${x.l}<b class="${x.t==='total'?'':cls(x.v)}">${x.t==='total'?fmt(x.v):sign(x.v)}</b><span>${x.s}</span></div>
