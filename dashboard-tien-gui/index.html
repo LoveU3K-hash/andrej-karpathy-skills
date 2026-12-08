@@ -131,30 +131,75 @@
   .faint{color:var(--sec)}
   .seg{display:inline-block;padding:2px 10px;border-radius:980px;background:var(--fill);font-size:12px;color:#424245}
 
-  /* Bảng trượt chi tiết ngày */
-  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:30}
-  .sheet{position:fixed;top:12px;right:12px;bottom:12px;width:min(760px,calc(100vw - 24px));background:rgba(255,255,255,.94);
-         backdrop-filter:saturate(180%) blur(30px);-webkit-backdrop-filter:saturate(180%) blur(30px);border-radius:var(--r-xl);
-         box-shadow:0 30px 80px rgba(0,0,0,.22);transform:translateX(calc(100% + 24px));transition:transform .45s cubic-bezier(.32,.72,0,1),visibility 0s .45s;visibility:hidden;
-         z-index:31;display:flex;flex-direction:column;overflow:hidden}
-  body.open .scrim{opacity:1;pointer-events:auto}
-  body.open .sheet{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.32,.72,0,1)}
-  .sheet header{padding:26px 30px 18px;display:flex;align-items:flex-start;gap:16px}
-  .sheet header h3{font-size:28px;letter-spacing:-.03em;margin:0;font-weight:700;line-height:1.15}
-  .sheet header p{margin:4px 0 0;color:var(--sec);font-size:14px}
-  .sheet header .round{margin-left:auto;flex:none}
-  .sheet .sum{display:flex;gap:36px;padding:0 30px 20px}
-  .sheet .sum b{display:block;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-  .sheet .sum span{font-size:12px;color:var(--sec)}
-  .sheet .body{overflow:auto;padding:0 20px 20px;flex:1}
-  .sheet .body table{background:#fff;border-radius:var(--r-lg)}
-  .sheet .body th:first-child,.sheet .body td:first-child{padding-left:16px}
+  /* Lịch + danh sách đến hạn cạnh nhau */
+  .calwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:start}
+  .agenda{background:var(--surface);border-radius:var(--r-xl);padding:26px 0 8px;display:flex;flex-direction:column;max-height:820px}
+  .agenda .ah{padding:0 26px 14px;border-bottom:1px solid var(--fill)}
+  .agenda h3{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700;line-height:1.2}
+  .agenda .ah p{margin:4px 0 0;font-size:14px;color:var(--sec)}
+  .agenda .ah p b{color:var(--ink)}
+  .agenda .ah .link{margin-top:8px}
+  .agenda .list{overflow:auto;padding:0 26px;flex:1}
+  .dhead{position:sticky;top:0;z-index:1;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+         font-size:13px;font-weight:600;color:var(--sec);padding:14px 0 6px;display:flex;justify-content:space-between;border-bottom:1px solid var(--fill)}
+  .acct{padding:12px 0;border-bottom:1px solid var(--fill)}
+  .acct:last-child{border-bottom:0}
+  .acct .l1{display:flex;justify-content:space-between;gap:12px;font-size:15px;align-items:baseline}
+  .acct .l1 b:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .acct .l2{font-size:13px;color:var(--sec);margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 14px;font-variant-numeric:tabular-nums}
+  .acct .l3{margin-top:7px;display:flex;flex-wrap:wrap;gap:6px}
+  .seg.line{background:none;box-shadow:inset 0 0 0 1px var(--hair)}
+  .agenda .none{padding:24px 0;color:var(--sec);font-size:15px}
+
+  /* Điều khiển phân đoạn */
+  .segctl{display:inline-flex;flex-wrap:wrap;background:var(--fill);border-radius:9px;padding:2px;gap:2px;margin-bottom:20px}
+  .segctl button{border:0;background:none;padding:6px 14px;border-radius:7px;font-size:13px;cursor:pointer}
+  .segctl button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+
+  /* Xu hướng */
+  .trend{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(240px,1fr);gap:20px}
+  .chart{padding:26px 20px 14px}
+  .chart svg{display:block;width:100%;height:300px;overflow:visible}
+  .chart text{font-family:var(--font);font-size:12px;fill:var(--ter);letter-spacing:0}
+  .chart text.val{fill:var(--ink);font-weight:600}
+  .stats .row{padding:14px 0;border-bottom:1px solid var(--fill)}
+  .stats .row:last-child{border-bottom:0}
+  .stats .row p{margin:0;font-size:14px;color:var(--sec)}
+  .stats .row b{display:block;font-size:24px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px}
+  .up{color:#248a3d!important} .down{color:#d70015!important}
+  .need p{max-width:36em}
+
+  /* So sánh hai kỳ */
+  .cmpbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:24px;font-size:17px}
+  .deltas{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+  .deltas .tile .d{font-size:14px;margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+  .deltas .tile .d span{color:var(--sec);font-weight:400}
+  .wf .row{display:grid;grid-template-columns:minmax(150px,38%) 1fr;gap:12px;align-items:center;margin:0 0 14px;font-size:14px}
+  .wf .row .lab b{display:block;font-variant-numeric:tabular-nums}
+  .wf .row .lab span{color:var(--sec);font-size:13px}
+  .wf .track{position:relative;height:26px;background:none}
+  .wf .bar{position:absolute;top:0;height:100%;border-radius:6px;min-width:2px}
+  .wf .total .bar{background:var(--blue)} .wf .plus .bar{background:#34c759} .wf .minus .bar{background:#ff3b30}
+  .movers{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .movers h4{font-size:14px;color:var(--sec);margin:0 0 6px;font-weight:600}
+  .mv{padding:10px 0;border-bottom:1px solid var(--fill);font-size:14px}
+  .mv:last-child{border-bottom:0}
+  .mv .t{display:flex;justify-content:space-between;gap:10px}
+  .mv .t b:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mv .s{font-size:12px;color:var(--sec);font-variant-numeric:tabular-nums}
+  .div{position:relative;height:8px;width:160px;background:var(--fill);border-radius:4px}
+  .div::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--hair)}
+  .div i{position:absolute;top:0;height:100%;border-radius:4px}
+  .gap20{margin-top:20px}
 
   footer{text-align:center;font-size:12px;color:var(--ter);padding:80px 22px 40px}
 
   @media (max-width:900px){
     .bento{grid-template-columns:repeat(2,1fr)}
     .pairs{grid-template-columns:1fr}
+    .calwrap,.trend{grid-template-columns:1fr}
+    .agenda{max-height:620px}
+    .deltas{grid-template-columns:repeat(2,1fr)}
     .day{min-height:74px;padding:4px}
     .chip{padding:3px 4px} .chip span{display:none}
   }
@@ -163,12 +208,10 @@
     .tile.rings{grid-column:span 2}
     .ringbox{flex-direction:column;align-items:flex-start}
     .chip b{font-size:11px}
-    .sheet .sum{gap:20px;padding:0 20px 16px}
-    .sheet .sum b{font-size:20px}
-    .sheet header{padding:22px 20px 14px}
-    .sheet{top:auto;left:0;right:0;bottom:0;width:auto;height:88vh;border-radius:var(--r-xl) var(--r-xl) 0 0;transform:translateY(100%)}
+    .deltas{grid-template-columns:1fr}
+    .movers{grid-template-columns:1fr}
+    .wf .row{grid-template-columns:1fr}
   }
-  @media (prefers-reduced-motion:reduce){ .sheet,.scrim{transition:none} }
 </style>
 </head>
 <body>
@@ -204,18 +247,49 @@
 
     <section class="section">
       <h2>Lịch đáo hạn.</h2>
-      <p class="lede">Mỗi ngày cho biết số tài khoản CD đến hạn và tổng số dư. Chọn một ngày để xem ai cần được liên hệ.</p>
-      <div class="calendar">
-        <div class="calbar">
-          <h3 id="calTitle"></h3>
-          <select class="pill ghost" id="jumpM" aria-label="Đi tới tháng"></select>
-          <button class="pill ghost" id="todayM">Hôm nay</button>
-          <button class="round" id="prevM" aria-label="Tháng trước">‹</button>
-          <button class="round" id="nextM" aria-label="Tháng sau">›</button>
+      <p class="lede">Lịch cho biết mỗi ngày có bao nhiêu tài khoản CD đến hạn. Danh sách bên cạnh luôn hiện các tài khoản cần liên hệ; chọn một ngày để lọc theo ngày đó.</p>
+      <div class="calwrap">
+        <div class="calendar" id="calBox">
+          <div class="calbar">
+            <h3 id="calTitle"></h3>
+            <select class="pill ghost" id="jumpM" aria-label="Đi tới tháng"></select>
+            <button class="pill ghost" id="todayM">Hôm nay</button>
+            <button class="round" id="prevM" aria-label="Tháng trước">‹</button>
+            <button class="round" id="nextM" aria-label="Tháng sau">›</button>
+          </div>
+          <p class="calstat" id="calSum"></p>
+          <div class="grid7" id="cal"></div>
+          <div class="scale">Ít <i style="background:rgba(0,113,227,.1)"></i><i style="background:rgba(0,113,227,.3)"></i><i style="background:rgba(0,113,227,.65)"></i><i style="background:#0071e3"></i> Nhiều</div>
         </div>
-        <p class="calstat" id="calSum"></p>
-        <div class="grid7" id="cal"></div>
-        <div class="scale">Ít <i style="background:rgba(0,113,227,.1)"></i><i style="background:rgba(0,113,227,.3)"></i><i style="background:rgba(0,113,227,.65)"></i><i style="background:#0071e3"></i> Nhiều</div>
+        <div class="agenda" id="agenda" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Xu hướng.</h2>
+      <p class="lede">Số liệu qua từng kỳ báo cáo trong thư mục, theo bộ lọc đơn vị, loại TK, phân khúc, kênh và cán bộ đang chọn.</p>
+      <div class="tile need" id="trendNeed" hidden><p class="k">Cần ít nhất hai kỳ báo cáo</p><p class="s" id="trendNeedTxt"></p></div>
+      <div id="trendWrap">
+        <div class="segctl" id="metricCtl" role="group" aria-label="Chỉ số"></div>
+        <div class="trend">
+          <div class="tile chart" id="trendChart"></div>
+          <div class="tile stats" id="trendStats"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cmpSec">
+      <h2>So sánh hai kỳ.</h2>
+      <p class="lede">Chọn hai ngày báo cáo để xem danh mục đã tăng hay giảm, và thay đổi đến từ đâu.</p>
+      <div class="cmpbar">So sánh <span class="sel"><select id="cmpA" aria-label="Kỳ này"></select></span> với <span class="sel"><select id="cmpB" aria-label="Kỳ so sánh"></select></span></div>
+      <div class="deltas" id="cmpDeltas"></div>
+      <div class="pairs">
+        <div class="tile"><h3>Số dư thay đổi vì đâu</h3><div class="wf" id="cmpWF"></div></div>
+        <div class="tile"><h3>Khách hàng biến động mạnh nhất</h3><div class="movers" id="cmpMovers"></div></div>
+      </div>
+      <div class="table gap20">
+        <div style="padding-top:18px"><div class="segctl" id="dimCtl" role="group" aria-label="Tăng trưởng theo"></div></div>
+        <div id="cmpDim"></div>
       </div>
     </section>
 
@@ -243,12 +317,6 @@
   <footer>Dữ liệu được xử lý cục bộ trong trình duyệt, không gửi đi đâu.</footer>
 </main>
 
-<div class="scrim" id="scrim"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
-  <header><div><h3 id="sheetTitle"></h3><p id="sheetSub"></p></div><button class="round" id="sheetClose" aria-label="Đóng">✕</button></header>
-  <div class="sum" id="sheetSum"></div>
-  <div class="body" id="sheetBody"></div>
-</aside>
 
 <script>
 // ---------- Ánh xạ cột: tìm theo tên cột (bỏ dấu, chữ thường); nếu không thấy và file đủ 31 cột thì lấy theo vị trí ----------
@@ -321,7 +389,8 @@ async function decode(file){
 }
 
 // ---------- Nạp dữ liệu ----------
-let ALL = [], F = {}, calMonth = null, selDay = null, lastFocus = null;
+let ALL = [], F = {}, calMonth = null, selDay = null, REF = new Date(), PER = null;
+let CMP = {a:'', b:'', dim:'loaiTK', metric:'soDu'};
 const $ = id => document.getElementById(id);
 
 async function load(files){
@@ -355,7 +424,7 @@ async function load(files){
   if(warn.length) alert('Một số file thiếu cột:\n'+warn.join('\n'));
   if(!ALL.length) return;
   $('empty').hidden = true; $('main').hidden = false;
-  buildFilters(); calMonth = null; selDay = null; render();
+  CMP.a = CMP.b = ''; buildFilters(); calMonth = null; selDay = null; render();
 }
 for(const id of ['dirInput','dirInput2','fileInput']) $(id).onchange = e => load(e.target.files);
 document.querySelectorAll('label[tabindex]').forEach(l=>l.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); l.querySelector('input').click(); }});
@@ -377,11 +446,12 @@ function buildFilters(){
     F[k] = multiDay ? vals[0] : '';   // mặc định: ngày báo cáo mới nhất, tránh cộng trùng
     sel.value = F[k];
     const mark = ()=> sel.classList.toggle('on', !!F[k] && k!=='bc');
-    sel.onchange = ()=>{ F[k]=sel.value; mark(); selDay=null; render(); };
+    sel.onchange = ()=>{ F[k]=sel.value; mark(); selDay=null; if(k==='bc'){ CMP.locked=false; CMP.b=''; } render(); };
     const w=document.createElement('div'); w.className='sel'; w.appendChild(sel); box.appendChild(w);
   }
 }
 const filtered = () => ALL.filter(r=>FDEF.every(([k])=>!F[k] || r[k]===F[k]));
+const filteredNoBC = () => ALL.filter(r=>FDEF.every(([k])=>k==='bc' || !F[k] || r[k]===F[k]));
 
 // ---------- Tiện ích tổng hợp ----------
 const sum = (rows,k='soDu') => rows.reduce((s,r)=>s+(r[k]||0),0);
@@ -411,6 +481,7 @@ function render(){
   const tot = sum(R), cifs = new Set(R.map(r=>r.cif)).size;
   const refDates = R.map(r=>r.dBC).filter(Boolean);
   const ref = refDates.length ? new Date(Math.max(...refDates)) : new Date();
+  REF = ref;
   const cdTot = sum(CD), wRate = cdTot ? CD.reduce((s,r)=>s+r.laiSuat*r.soDu,0)/cdTot : 0;
   const in30 = CD.filter(r=>{const d=(r.dDH-ref)/864e5; return d>=0 && d<=30;});
   const overdue = CD.filter(r=>r.dDH<ref);
@@ -423,7 +494,11 @@ function render(){
   // Hero
   $('heroWhen').textContent = new Set(R.map(r=>r.bc)).size<=1 ? `Báo cáo ngày ${dvn(ref)}` : 'Cộng dồn mọi ngày báo cáo';
   $('heroBig').textContent = fmt(tot);
-  $('heroSub').innerHTML = `tổng số dư quy đổi trên <b>${fint(R.length)} tài khoản</b> của <b>${fint(cifs)} khách hàng</b>.`;
+  renderTrends();
+  let heroGrowth = '';
+  if(PER && F.bc){ const i = PER.P.indexOf(F.bc); if(i>0){ const pv = PER.stats[i-1].soDu, d = tot-pv;
+    heroGrowth = ` <span class="${cls(d)}">${d>=0?'Tăng':'Giảm'} ${dpct(tot,pv).replace(/^[+−]/,'')}</span> so với ngày ${dvn(parseDate(PER.P[i-1]))}.`; } }
+  $('heroSub').innerHTML = `tổng số dư quy đổi trên <b>${fint(R.length)} tài khoản</b> của <b>${fint(cifs)} khách hàng</b>.${heroGrowth}`;
 
   // Bento
   const C1='#0071e3', C2='#bf4800', C3='#5e5ce6';
@@ -470,6 +545,16 @@ function render(){
   if(bqk){ const d=(tot-bqk)/bqk; ins.push({t:`Số dư cuối kỳ ${d>=0?'cao hơn':'thấp hơn'} dư bình quân kỳ <b>${nf2.format(Math.abs(d*100))}%</b>, cho thấy huy động đang ${d>=0?'tăng':'giảm'} về cuối kỳ.`}); }
   if(gCB[0]) ins.push({t:`<b>${esc(gCB[0].k)}</b> là cán bộ quản lý số dư lớn nhất: ${fmt(gCB[0].v)}, tức ${pct(gCB[0].v,tot)}.`});
   if(gNII[0] && gNII[0].v) ins.push({t:`<b>${esc(gNII[0].k)}</b> mang lại NII lũy kế cao nhất: ${fmt(gNII[0].v)}, chiếm ${pct(gNII[0].v,sum(R,'niiLK'))} tổng NII.`});
+  if(PER && CMP.a && CMP.b){
+    const A=PER.byP.get(CMP.a), B=PER.byP.get(CMP.b), ta=sum(A), tb=sum(B), dB=dvn(parseDate(CMP.b));
+    ins.unshift({w:ta<tb, t:`So với ngày ${dB}, tổng số dư <b>${ta>=tb?'tăng':'giảm'} ${dpct(ta,tb).replace(/^[+−]/,'')}</b> (${sign(ta-tb)}).`});
+    for(const [dim,name] of [['phanKhuc','Phân khúc'],['sanPham','Sản phẩm']]){
+      const g = growthRows(A,B,dim); const up=g.filter(x=>x.d>0)[0], dn=[...g].reverse().find(x=>x.d<0);
+      if(up) ins.splice(1,0,{t:`${name} tăng mạnh nhất: <b>${esc(up.k)}</b>, ${sign(up.d)} (${dpct(up.a,up.b)}).${dn?` Giảm mạnh nhất: <b>${esc(dn.k)}</b>, ${sign(dn.d)}.`:''}`});
+    }
+    const mv = movement(A,B);
+    ins.splice(1,0,{w:mv.closedV>mv.newV, t:`Có <b>${fint(mv.newN)} tài khoản mới</b> (${fmt(mv.newV)}) và <b>${fint(mv.closedN)} tài khoản không còn</b> trong kỳ này (${fmt(mv.closedV)}).${mv.closedV>mv.newV?' Số dư mất đi nhiều hơn số dư mới mở.':''}`});
+  }
   $('insights').innerHTML = ins.map(x=>`<li class="${x.w?'warn':''}">${x.t}</li>`).join('');
 
   // Lịch
@@ -504,29 +589,156 @@ function renderCal(CD){
            : `<div class="${cls}"><span class="n">${d}</span></div>`;
   }
   $('cal').innerHTML = h;
-  $('cal').querySelectorAll('button.day').forEach(el=>el.onclick=()=>{ selDay=el.dataset.k; renderCal(CD); openSheet(DAYS.get(selDay)); });
+  $('cal').querySelectorAll('button.day').forEach(el=>el.onclick=()=>{ selDay = selDay===el.dataset.k ? null : el.dataset.k; renderCal(CD);
+    if(innerWidth<=900) $('agenda').scrollIntoView({behavior:'smooth',block:'start'}); });
+  renderAgenda();
 }
 
-function openSheet(list){
-  list = [...list].sort((a,b)=>b.soDu-a.soDu);
-  const d = list[0].dDH, tot = sum(list);
-  const pks = group(list,'phanKhuc')[0];
-  $('sheetTitle').textContent = `${DOW[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;
-  $('sheetSub').textContent = `Tài khoản CD đến hạn ngày ${dvn(d)}`;
-  $('sheetSum').innerHTML = `<div><b>${fint(list.length)}</b><span>tài khoản</span></div><div><b>${nf2.format(tot)}</b><span>tổng số dư quy đổi</span></div><div><b>${esc(pks.k)}</b><span>phân khúc chiếm nhiều nhất</span></div>`;
-  $('sheetBody').innerHTML = `<table><thead><tr><th>Khách hàng</th><th>Số tài khoản</th><th class="num">Số dư quy đổi</th><th>Phân khúc</th><th>Kênh giao dịch</th><th>Sản phẩm</th><th>Kỳ hạn</th><th class="num">Lãi suất</th><th>Cán bộ</th></tr></thead>
-  <tbody>${list.map(r=>`<tr><td><b>${esc(r.tenKH)}</b><br><span class="faint">CIF ${esc(r.cif)}</span></td><td>${esc(r.soTK)}</td><td class="num"><b>${nf2.format(r.soDu)}</b></td><td><span class="seg">${esc(r.phanKhuc)}</span></td><td>${esc(r.kenh)}</td><td>${esc(r.sanPham)}</td><td>${esc(r.kyHan)}</td><td class="num">${nf2.format(r.laiSuat)}</td><td class="faint">${esc(r.tenCB)}</td></tr>`).join('')}</tbody></table>`;
-  lastFocus = document.activeElement;
-  document.body.classList.add('open'); $('sheet').setAttribute('aria-hidden','false');
-  $('sheetClose').focus();
+function renderAgenda(){
+  let list, title, sub, back='';
+  if(selDay && DAYS.get(selDay)){
+    list = DAYS.get(selDay); const d = list[0].dDH;
+    title = `${DOW[d.getDay()]}, ${d.getDate()} tháng ${d.getMonth()+1}`;
+    sub = `<b>${fint(list.length)}</b> tài khoản đến hạn, tổng <b>${nf2.format(sum(list))}</b>`;
+    back = '<button class="link" id="agBack">Xem 30 ngày tới</button>';
+  } else {
+    list = cdNow().filter(r=>{ const x=(r.dDH-REF)/864e5; return x>=0 && x<=30; });
+    title = 'Đến hạn trong 30 ngày tới';
+    sub = `<b>${fint(list.length)}</b> tài khoản, tổng <b>${nf2.format(sum(list))}</b>, tính từ ${dvn(REF)}`;
+  }
+  list = [...list].sort((a,b)=>a.dDH-b.dDH || b.soDu-a.soDu);
+  let body = '', cur = '';
+  for(const r of list){
+    const k = dkey(r.dDH);
+    if(k!==cur){ cur=k; const dl=list.filter(x=>dkey(x.dDH)===k);
+      body += `<div class="dhead"><span>${DOW[r.dDH.getDay()]}, ${dvn(r.dDH)}</span><span>${fint(dl.length)} TK, ${fmt(sum(dl))}</span></div>`; }
+    body += `<div class="acct">
+      <div class="l1"><b>${esc(r.tenKH)}</b><b>${nf2.format(r.soDu)}</b></div>
+      <div class="l2"><span>TK ${esc(r.soTK)}</span><span>CIF ${esc(r.cif)}</span><span>Kỳ hạn ${esc(r.kyHan)}</span><span>Lãi suất ${nf2.format(r.laiSuat)}</span></div>
+      <div class="l3"><span class="seg">${esc(r.phanKhuc)}</span><span class="seg line">${esc(r.kenh)}</span><span class="seg line">${esc(r.sanPham)}</span><span class="seg line">${esc(r.tenCB)}</span></div></div>`;
+  }
+  $('agenda').innerHTML = `<div class="ah"><h3>${title}</h3><p>${sub}</p>${back}</div>
+    <div class="list">${body || '<p class="none">Không có tài khoản CD nào đến hạn trong khoảng này.</p>'}</div>`;
+  if($('agBack')) $('agBack').onclick = ()=>{ selDay=null; renderCal(cdNow()); };
+  $('agenda').style.maxHeight = innerWidth>900 ? $('calBox').offsetHeight+'px' : '';
 }
-function closeSheet(){
-  document.body.classList.remove('open'); $('sheet').setAttribute('aria-hidden','true');
-  const k = selDay; selDay = null; renderCal(cdNow());
-  const b = document.querySelector(`button.day[data-k="${k}"]`); (b||lastFocus)?.focus();
+
+// ---------- Xu hướng & so sánh kỳ ----------
+const METRICS = [['soDu','Tổng số dư'],['cd','Số dư CD'],['tk','Số tài khoản'],['kh','Số khách hàng'],['nii','NII lũy kế']];
+const DIMS = [['loaiTK','Loại TK'],['phanKhuc','Phân khúc'],['kenh','Kênh'],['sanPham','Sản phẩm'],['kyHan','Kỳ hạn'],['tenCB','Cán bộ'],['tenDVKD','Đơn vị']];
+const cls = x => x>0?'up':x<0?'down':'';
+const sign = (x,f=fmt) => (x>0?'+':x<0?'−':'')+f(Math.abs(x));
+const dpct = (a,b) => { if(!b) return '–'; const d=(a-b)/Math.abs(b); return (d>0?'+':d<0?'−':'')+nf2.format(Math.abs(d*100))+'%'; };
+const mfmt = k => (k==='tk'||k==='kh') ? fint : fmt;
+function periodStats(rows){
+  const cd=rows.filter(r=>r.isCD), c=sum(cd);
+  return {soDu:sum(rows), cd:c, tk:rows.length, kh:new Set(rows.map(r=>r.cif)).size, nii:sum(rows,'niiLK'),
+          rate: c ? cd.reduce((s,r)=>s+r.laiSuat*r.soDu,0)/c : 0};
 }
-$('sheetClose').onclick = closeSheet; $('scrim').onclick = closeSheet;
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && document.body.classList.contains('open')) closeSheet(); });
+function growthRows(A,B,dim){
+  const ga=new Map(group(A,dim).map(x=>[x.k,x.v])), gb=new Map(group(B,dim).map(x=>[x.k,x.v])), ta=sum(A), tb=sum(B);
+  return [...new Set([...ga.keys(),...gb.keys()])].map(k=>{ const a=ga.get(k)||0, b=gb.get(k)||0;
+    return {k,a,b,d:a-b,sa:ta?a/ta:0,sb:tb?b/tb:0}; }).sort((x,y)=>y.d-x.d);
+}
+function movement(A,B){
+  const mA=new Map(A.map(r=>[r.soTK,r])), mB=new Map(B.map(r=>[r.soTK,r]));
+  const o={newN:0,newV:0,closedN:0,closedV:0,upN:0,upV:0,downN:0,downV:0};
+  for(const r of mA.values()){ const p=mB.get(r.soTK);
+    if(!p){ o.newN++; o.newV+=r.soDu; } else { const d=r.soDu-p.soDu; if(d>0){o.upN++;o.upV+=d;} else if(d<0){o.downN++;o.downV+=d;} } }
+  for(const r of mB.values()) if(!mA.has(r.soTK)){ o.closedN++; o.closedV+=r.soDu; }
+  return o;
+}
+function segctl(el,items,cur,on){
+  $(el).innerHTML = items.map(([k,l])=>`<button aria-pressed="${k===cur}" data-k="${k}">${l}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.k));
+}
+
+function renderTrends(){
+  const byP = new Map();
+  for(const r of filteredNoBC()) if(r.dBC) (byP.get(r.bc)||byP.set(r.bc,[]).get(r.bc)).push(r);
+  const P = [...byP.keys()].sort();
+  if(P.length<2){
+    PER = null;
+    $('trendNeed').hidden=false; $('trendWrap').hidden=true; $('cmpSec').hidden=true;
+    $('trendNeedTxt').textContent = `Dữ liệu hiện có ${P.length} ngày báo cáo. Đặt file CSV của các kỳ trước vào cùng thư mục, rồi chọn lại thư mục để xem xu hướng và so sánh.`;
+    return;
+  }
+  $('trendNeed').hidden=true; $('trendWrap').hidden=false; $('cmpSec').hidden=false;
+  PER = {P, byP, stats:P.map(p=>periodStats(byP.get(p)))};
+  if(!P.includes(CMP.a) || (F.bc && CMP.a!==F.bc && P.includes(F.bc) && !CMP.locked)) CMP.a = F.bc && P.includes(F.bc) ? F.bc : P[P.length-1];
+  if(!P.includes(CMP.b) || CMP.b===CMP.a){ const i=P.indexOf(CMP.a); CMP.b = P[i>0?i-1:1]; }
+  segctl('metricCtl',METRICS,CMP.metric,k=>{CMP.metric=k; renderTrendView();});
+  renderTrendView();
+  renderCompare();
+}
+
+function renderTrendView(){
+  const {P,stats}=PER, k=CMP.metric, f=mfmt(k), v=stats.map(s=>s[k]), n=v.length;
+  segctl('metricCtl',METRICS,k,kk=>{CMP.metric=kk; renderTrendView();});
+  const box=$('trendChart'), W=Math.max(320,box.clientWidth-40), H=300, pl=8, pr=8, pt=34, pb=34;
+  let lo=Math.min(...v), hi=Math.max(...v); const span=(hi-lo)||Math.abs(hi)||1; lo-=span*.25; hi+=span*.15;
+  const x=i=>pl+(n===1?0.5:i/(n-1))*(W-pl-pr), y=val=>pt+(1-(val-lo)/(hi-lo))*(H-pt-pb);
+  const line=v.map((val,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(val).toFixed(1)}`).join('');
+  const area=`${line}L${x(n-1)},${H-pb}L${x(0)},${H-pb}Z`;
+  const step=Math.ceil(n/8), lab=i=>{const d=parseDate(P[i]); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${String(d.getFullYear()).slice(2)}`;};
+  let g='';
+  for(let j=0;j<=3;j++){ const yy=pt+j*(H-pt-pb)/3; g+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="#e8e8ed"/>`; }
+  const pts=v.map((val,i)=>`<circle cx="${x(i)}" cy="${y(val)}" r="${i===n-1?5:3.5}" fill="${i===n-1?'#0071e3':'#fff'}" stroke="#0071e3" stroke-width="2"><title>${lab(i)}: ${f(val)}</title></circle>`
+    +((n<=12||i===n-1)?`<text class="val" x="${x(i)}" y="${y(val)-12}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${f(val)}</text>`:'')
+    +((i%step===0||i===n-1)?`<text x="${x(i)}" y="${H-10}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${lab(i)}</text>`:'')).join('');
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Biểu đồ xu hướng">
+    <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0071e3" stop-opacity=".22"/><stop offset="1" stop-color="#0071e3" stop-opacity="0"/></linearGradient></defs>
+    ${g}<path d="${area}" fill="url(#tg)"/><path d="${line}" fill="none" stroke="#0071e3" stroke-width="2.5" stroke-linejoin="round"/>${pts}</svg>`;
+  const last=v[n-1], prev=v[n-2], first=v[0];
+  const cagr = first>0 && last>0 ? Math.pow(last/first,1/(n-1))-1 : null;
+  const ch=v.slice(1).map((val,i)=>({i:i+1,d:val-v[i]})); const best=[...ch].sort((a,b)=>b.d-a.d)[0], worst=[...ch].sort((a,b)=>a.d-b.d)[0];
+  $('trendStats').innerHTML = `
+    <div class="row"><p>${METRICS.find(m=>m[0]===k)[1]} ngày ${dvn(parseDate(P[n-1]))}</p><b>${f(last)}</b></div>
+    <div class="row"><p>So với kỳ trước (${lab(n-2)})</p><b class="${cls(last-prev)}">${dpct(last,prev)}</b></div>
+    <div class="row"><p>So với kỳ đầu (${lab(0)})</p><b class="${cls(last-first)}">${dpct(last,first)}</b></div>
+    <div class="row"><p>Tăng trưởng bình quân mỗi kỳ</p><b class="${cls(cagr)}">${cagr===null?'–':(cagr>0?'+':cagr<0?'−':'')+nf2.format(Math.abs(cagr*100))+'%'}</b></div>
+    <div class="row"><p>Kỳ tăng mạnh nhất / giảm mạnh nhất</p><b style="font-size:17px">${best.d>0?`<span class="up">${lab(best.i)}: ${sign(best.d,f)}</span>`:'Không có kỳ tăng'}<br>${worst.d<0?`<span class="down">${lab(worst.i)}: ${sign(worst.d,f)}</span>`:'Không có kỳ giảm'}</b></div>`;
+}
+
+function renderCompare(){
+  const {P,byP}=PER, opt=v=>P.slice().reverse().map(p=>`<option value="${p}" ${p===v?'selected':''}>Ngày ${dvn(parseDate(p))}</option>`).join('');
+  $('cmpA').innerHTML=opt(CMP.a); $('cmpB').innerHTML=opt(CMP.b);
+  const A=byP.get(CMP.a), B=byP.get(CMP.b), sa=periodStats(A), sb=periodStats(B), dB=dvn(parseDate(CMP.b));
+  $('cmpDeltas').innerHTML = [...METRICS,['rate','Lãi suất BQ CD']].map(([k,l])=>{
+    const f = k==='rate' ? nf2.format : mfmt(k), d=sa[k]-sb[k];
+    const pctTxt = k==='rate' ? `${sign(d,nf2.format)} điểm` : `${sign(d,f)} (${dpct(sa[k],sb[k])})`;
+    return `<div class="tile"><p class="k">${l}</p><p class="v">${f(sa[k])}</p><p class="d ${cls(d)}">${pctTxt} <span>so với ${dB}</span></p></div>`; }).join('');
+
+  const m=movement(A,B);
+  const steps=[['total',`Ngày ${dB}`,sb.soDu,`${fint(sb.tk)} tài khoản`],
+    ['plus','Tài khoản mới',m.newV,`${fint(m.newN)} tài khoản`],
+    ['minus','Tài khoản không còn',-m.closedV,`${fint(m.closedN)} tài khoản`],
+    ['plus','Tăng ở tài khoản hiện hữu',m.upV,`${fint(m.upN)} tài khoản`],
+    ['minus','Giảm ở tài khoản hiện hữu',m.downV,`${fint(m.downN)} tài khoản`],
+    ['total',`Ngày ${dvn(parseDate(CMP.a))}`,sa.soDu,`${fint(sa.tk)} tài khoản`]];
+  let cum=0; const segs=steps.map(([t,l,v,s])=>{ let from,to; if(t==='total'){from=0;to=v;cum=v;} else {from=cum;to=cum+v;cum=to;} return {t,l,v,s,from,to}; });
+  const mx=Math.max(...segs.map(x=>Math.max(x.from,x.to)),1e-9);
+  $('cmpWF').innerHTML = segs.map(x=>`<div class="row ${x.t}"><div class="lab">${x.l}<b class="${x.t==='total'?'':cls(x.v)}">${x.t==='total'?fmt(x.v):sign(x.v)}</b><span>${x.s}</span></div>
+    <div class="track"><div class="bar" style="left:${Math.min(x.from,x.to)/mx*100}%;width:${Math.abs(x.to-x.from)/mx*100}%"></div></div></div>`).join('');
+
+  const cm=new Map();
+  for(const [rows,key] of [[A,'a'],[B,'b']]) for(const r of rows){ const o=cm.get(r.cif)||{ten:r.tenKH,cif:r.cif,a:0,b:0}; o[key]+=r.soDu; cm.set(r.cif,o); }
+  const cs=[...cm.values()].map(o=>({...o,d:o.a-o.b})).sort((x,y)=>y.d-x.d);
+  const mv=o=>`<div class="mv"><div class="t"><b>${esc(o.ten)}</b><b class="${cls(o.d)}">${sign(o.d)}</b></div><div class="s">CIF ${esc(o.cif)}, từ ${fmt(o.b)} ${o.d>0?'lên':'còn'} ${fmt(o.a)}</div></div>`;
+  $('cmpMovers').innerHTML = `<div><h4>Tăng nhiều nhất</h4>${cs.filter(o=>o.d>0).slice(0,6).map(mv).join('')||'<p class="faint">Không có</p>'}</div>
+    <div><h4>Giảm nhiều nhất</h4>${cs.filter(o=>o.d<0).reverse().slice(0,6).map(mv).join('')||'<p class="faint">Không có</p>'}</div>`;
+
+  segctl('dimCtl',DIMS,CMP.dim,k=>{CMP.dim=k; renderCompare();});
+  const g=growthRows(A,B,CMP.dim).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)), md=Math.max(...g.map(x=>Math.abs(x.d)),1e-9);
+  $('cmpDim').innerHTML = `<table><thead><tr><th>${DIMS.find(d=>d[0]===CMP.dim)[1]}</th><th class="num">Ngày ${dB}</th><th class="num">Ngày ${dvn(parseDate(CMP.a))}</th><th class="num">Chênh lệch</th><th class="num">Tăng trưởng</th><th></th><th class="num">Tỷ trọng</th><th class="num">Thay đổi tỷ trọng</th></tr></thead><tbody>${
+    g.slice(0,15).map(x=>`<tr><td><b>${esc(x.k)}</b></td><td class="num faint">${nf2.format(x.b)}</td><td class="num">${nf2.format(x.a)}</td>
+      <td class="num ${cls(x.d)}">${sign(x.d,nf2.format)}</td><td class="num ${cls(x.d)}">${x.b?dpct(x.a,x.b):'Mới'}</td>
+      <td><div class="div"><i style="${x.d>=0?'left:50%':'right:50%'};width:${Math.abs(x.d)/md*50}%;background:${x.d>=0?'#34c759':'#ff3b30'}"></i></div></td>
+      <td class="num">${nf2.format(x.sa*100)}%</td><td class="num ${cls(x.sa-x.sb)}">${sign((x.sa-x.sb)*100,nf2.format)} điểm</td></tr>`).join('')}</tbody></table>`;
+}
+$('cmpA').onchange = e=>{ CMP.a=e.target.value; CMP.locked=true; renderCompare(); render(); };
+$('cmpB').onchange = e=>{ CMP.b=e.target.value; renderCompare(); render(); };
+let rsz; addEventListener('resize',()=>{ clearTimeout(rsz); rsz=setTimeout(()=>{ if(PER) renderTrendView(); renderAgenda(); },150); });
 
 const cdNow = () => filtered().filter(r=>r.isCD);
 const goMonth = (y,m)=>{ calMonth=new Date(y,m,1); selDay=null; renderCal(cdNow()); };
